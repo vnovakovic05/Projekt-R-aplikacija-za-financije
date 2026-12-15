@@ -23,6 +23,7 @@ Compose pokreće PostgreSQL, backend i React razvojni poslužitelj (Vite). Backe
 čeka da PostgreSQL prođe provjeru zdravlja. Podaci baze ostaju u Docker volumenu
 `postgres_data`. Flyway mijenja shemu, a Hibernate je samo provjerava
 (`ddl-auto=validate`).
+Frontend pri pokretanju provjerava jesu li ovisnosti u Docker volumenu usklađene s `package-lock.json` i po potrebi ih ponovno instalira.
 
 Za zaustavljanje servisa pritisnite `Ctrl+C`, a zatim pokrenite
 `docker compose down`. Time se podaci baze čuvaju. `docker compose down --volumes`
