@@ -12,6 +12,42 @@ prima email i lozinku, a vraća `accessToken`, `tokenType`, `expiresIn` (7200
 sekundi) i korisnički profil. Token se šalje kao `Authorization: Bearer <token>`.
 Sve rute osim registracije, prijave i `GET /api/health` zahtijevaju valjan JWT.
 
+## Transakcije
+
+Sve transakcijske rute zahtijevaju JWT. Korisnik se određuje isključivo iz
+tokena; transakcije i kategorije drugog korisnika nisu dostupne. Tip
+(`income` ili `expense`) preuzima se iz kategorije. Valuta je ISO 4217 kod i
+zadano `EUR`.
+
+| Metoda | Ruta | Opis |
+| --- | --- | --- |
+| `POST` | `/api/transactions` | Unos transakcije |
+| `GET` | `/api/transactions` | Pregled transakcija; opcionalni filtri |
+| `GET` | `/api/transactions/{id}` | Dohvat transakcije |
+| `PUT` | `/api/transactions/{id}` | Izmjena transakcije |
+| `DELETE` | `/api/transactions/{id}` | Brisanje transakcije |
+
+Tijelo `POST` i `PUT` zahtjeva prima `amount` (pozitivan iznos, najviše dvije
+decimale), `categoryId`, `transactionDate` (`YYYY-MM-DD`), opcionalnu
+`currency` i `description`. Ako `currency` nije poslan, koristi se `EUR`.
+Primjer:
+
+```json
+{
+  "amount": 42.50,
+  "categoryId": 8,
+  "transactionDate": "2026-12-08",
+  "currency": "EUR",
+  "description": "Ručak"
+}
+```
+
+`GET /api/transactions` podržava neobavezne parametre `startDate`, `endDate`
+i `categoryId`. Granice datuma su uključive; `startDate` ne smije biti nakon
+`endDate`. Odgovori uključuju iznos, valutu, tip, kategoriju i datum
+transakcije. Nevaljani zahtjevi vraćaju `400`, nedostupna transakcija ili
+kategorija `404`, a brisanje uspješno završava statusom `204`.
+
 JWT ključ je obavezna varijabla okruženja `JWT_SECRET` i mora sadržavati
 najmanje 32 bajta. Za lokalni Docker Compose razvoj kopirajte `.env.example`
 u `.env` ili generirajte ključ, primjerice `openssl rand -base64 32`.

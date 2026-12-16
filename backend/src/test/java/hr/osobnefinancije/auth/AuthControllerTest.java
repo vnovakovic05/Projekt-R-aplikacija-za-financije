@@ -67,11 +67,11 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerRejectsInvalidEmailAndShortPassword() throws Exception {
+    void registerRejectsInvalidEmail() throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"not-an-email","name":"Alice","password":"short"}
+                                {"email":"not-an-email","name":"Alice","password":"correct-horse"}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Unesite ispravnu email adresu."));

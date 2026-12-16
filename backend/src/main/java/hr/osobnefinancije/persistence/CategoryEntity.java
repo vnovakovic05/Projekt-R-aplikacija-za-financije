@@ -26,4 +26,20 @@ public class CategoryEntity {
 
     protected CategoryEntity() {
     }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getType() {
+        return type;
+    }
 }
