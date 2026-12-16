@@ -74,7 +74,21 @@ class AuthControllerTest {
                                 {"email":"not-an-email","name":"Alice","password":"short"}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Invalid request"));
+                .andExpect(jsonPath("$.error").value("Unesite ispravnu email adresu."));
+
+        verify(authService, never()).register(any(), any(), any());
+    }
+
+    @Test
+    void registerExplainsWhenPasswordIsTooShort() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"alice@example.com","name":"Alice","password":"short"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error")
+                        .value("Lozinka je prekratka. Mora imati najmanje 8 znakova."));
 
         verify(authService, never()).register(any(), any(), any());
     }

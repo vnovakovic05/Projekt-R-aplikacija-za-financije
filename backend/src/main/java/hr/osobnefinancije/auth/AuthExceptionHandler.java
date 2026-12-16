@@ -3,6 +3,7 @@ package hr.osobnefinancije.auth;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -37,11 +38,43 @@ public class AuthExceptionHandler {
     }
 
     @ExceptionHandler({
-            AuthService.InvalidPasswordException.class,
-            MethodArgumentNotValidException.class
+            AuthService.InvalidPasswordException.class
     })
     ResponseEntity<ApiError> invalidRequest() {
-        return ResponseEntity.badRequest().body(new ApiError("Invalid request"));
+        return ResponseEntity.badRequest()
+                .body(new ApiError("Lozinka je predugačka. Smije imati najviše 72 UTF-8 bajta."));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ApiError> invalidRequest(MethodArgumentNotValidException exception) {
+        FieldError error = exception.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .orElse(null);
+
+        String message = error == null ? "Provjerite unesene podatke." : validationMessage(error);
+        return ResponseEntity.badRequest().body(new ApiError(message));
+    }
+
+    private static String validationMessage(FieldError error) {
+        String code = error.getCode();
+        return switch (error.getField()) {
+            case "password" -> {
+                if ("NotBlank".equals(code)) {
+                    yield "Lozinka ne smije biti prazna.";
+                }
+                if ("Size".equals(code)) {
+                    Object rejectedValue = error.getRejectedValue();
+                    if (rejectedValue instanceof String password && password.length() < 8) {
+                        yield "Lozinka je prekratka. Mora imati najmanje 8 znakova.";
+                    }
+                    yield "Lozinka je predugačka. Smije imati najviše 72 znakova.";
+                }
+                yield "Lozinka nije valjana.";
+            }
+            case "email" -> "Unesite ispravnu email adresu.";
+            case "name" -> "Ime ne smije biti prazno i može imati najviše 100 znakova.";
+            default -> "Provjerite unesene podatke.";
+        };
     }
 
     private static boolean isEmailUniqueViolation(Throwable exception) {
